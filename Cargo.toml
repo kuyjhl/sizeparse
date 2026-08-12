@@ -1,0 +1,8 @@
+[package]
+name = "sizeparse"
+version = "0.1.0"
+edition = "2021"
+authors = ["kuyjhl"]
+license = "MIT"
+
+[dependencies]
