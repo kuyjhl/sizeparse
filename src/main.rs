@@ -56,3 +56,36 @@ fn run(args: &[String]) -> Result<String, String> {
 fn display_error(error: ParseError) -> String {
     format!("could not parse size: {error}")
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn args(values: &[&str]) -> Vec<String> {
+        values.iter().map(|value| value.to_string()).collect()
+    }
+
+    #[test]
+    fn converts_to_requested_unit() {
+        let output = run(&args(&["10MiB", "--to", "bytes"])).expect("valid run");
+        assert_eq!(output, "10485760 B");
+    }
+
+    #[test]
+    fn defaults_to_bytes() {
+        let output = run(&args(&["2KiB"])).expect("valid run");
+        assert_eq!(output, "2048 B");
+    }
+
+    #[test]
+    fn reports_missing_size() {
+        let error = run(&args(&["--to", "mib"])).expect_err("missing size");
+        assert_eq!(error, USAGE.to_string());
+    }
+
+    #[test]
+    fn reports_unknown_target() {
+        let error = run(&args(&["1MiB", "--to", "furlongs"])).expect_err("bad target");
+        assert_eq!(error, "unknown target unit: furlongs");
+    }
+}
